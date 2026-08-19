@@ -5,15 +5,24 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies", "github-actions"]
+    groups:
+      github-actions-minor-patch:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "docker"]
+    groups:
+      docker-minor-patch:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "python"]
+    groups:
+      pip-minor-patch:
+        update-types: ["minor", "patch"]
