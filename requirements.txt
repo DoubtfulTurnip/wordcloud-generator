@@ -1,0 +1,7 @@
+gradio
+wordcloud
+Pillow
+numpy
+matplotlib
+spacy
+scipy

@@ -50,7 +50,9 @@ flagged/
 # User uploaded files (if any)
 uploads/
 temp/
-*.txt
+uploads/*.txt
+temp/*.txt
+!requirements.txt
 
 # Model files (spaCy models are installed via pip)
 *.model
