@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@f99aa14d925785a82846c72b7531c07e4aa3a83f # main
+    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@15c83e651a6a6386c422066c362abd43fb40bc1e # main
     permissions:
       contents: read
       packages: write
