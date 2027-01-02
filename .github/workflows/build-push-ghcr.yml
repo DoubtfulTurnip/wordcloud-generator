@@ -4,13 +4,22 @@ on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - app.py
+      - requirements.txt
   pull_request:
     branches: [main]
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - requirements.txt
   workflow_dispatch: {}
 
 concurrency:
   group: ghcr-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
