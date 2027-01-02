@@ -2,11 +2,11 @@
 
 A web-based word cloud generator built with Gradio and Python. Upload text files and generate beautiful, customizable word clouds with advanced filtering options.
 
-**Private repository** · Python · Gradio · [CI workflow](.github/workflows/build-push-ghcr.yml)
+**Public repository** · Python · Gradio · [CI workflow](.github/workflows/build-push-ghcr.yml) · [MIT licence](LICENSE)
 
 ## About this project
 
-I build and maintain this primarily for my own use, with substantial help from AI. Feedback is welcome.
+I build and maintain this primarily for my own use, with substantial help from AI. I share it in the hope it may be useful to others; feedback is welcome.
 
 ## Contents
 
@@ -159,7 +159,7 @@ build_ui().launch(server_name='0.0.0.0', server_port=YOUR_PORT)
 
 ## License
 
-This private project is provided as-is for personal and educational use. No repository-wide software licence is on record. The dependencies credited below retain their own licences; the existing usage statement is not an open-source licence.
+The original project code and container packaging are available under the [MIT License](LICENSE). Third-party dependencies, model data and separately obtained fonts retain their own licence terms. The credits below identify the upstream libraries.
 
 ## Credits
 
