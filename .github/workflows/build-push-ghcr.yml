@@ -21,9 +21,73 @@ concurrency:
   group: ghcr-build-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
+  release-version:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify version tag
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          bash scripts/check-release-version.sh "$GITHUB_REF_NAME"
+      - name: Check release does not already exist
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/check-release-not-published.sh "$GITHUB_REF_NAME"
   build:
+    needs: release-version
+    if: ${{ !cancelled() && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.release-version.result == 'success') || (!startsWith(github.ref, 'refs/tags/') && needs.release-version.result == 'skipped')) }}
     uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@60445ba940d6380d370bab68f84513b41a12eef1 # main
     permissions:
       contents: read
       packages: write
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify published image digests
+        env:
+          IMAGE_DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${GITHUB_REF_NAME#v}"
+          bash scripts/verify-release-images.sh "$image:$version" "$IMAGE_DIGEST" > image-digests.txt
+      - name: Publish release with verified image digests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            printf '## Container images\n\nImmutable GHCR references verified against the registry:\n\n'
+            printf '~~~\n'
+            cat image-digests.txt
+            printf '~~~\n'
+          } > release-notes.md
+          gh release create "$GITHUB_REF_NAME" image-digests.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --notes "$(cat release-notes.md)"
